@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Contact Dashboard</title>
+    <link rel="stylesheet" href="/dashboard.css">
+</head>
+<body>
+<header class="topbar">
+    <div><h1>Contact Management</h1><p>Admin Dashboard</p></div>
+    <form method="post" action="/logout">
+        <button class="logout" type="submit">Logout</button>
+    </form>
+</header>
+<main class="container">
+    <section class="heading-row">
+        <div><h2>Submitted Contacts</h2><p>Only administrators can view these records.</p></div>
+        <button id="refreshButton" type="button">Refresh</button>
+    </section>
+    <p id="message" role="status">Loading contacts...</p>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Message</th></tr></thead>
+            <tbody id="contactsBody"></tbody>
+        </table>
+    </div>
+</main>
+<script>
+const contactsBody = document.getElementById("contactsBody");
+const message = document.getElementById("message");
+
+async function loadContacts() {
+    message.textContent = "Loading contacts...";
+    contactsBody.replaceChildren();
+    try {
+        const response = await fetch("/contacts");
+        if (response.redirected || response.url.includes("/login")) {
+            window.location.href = "/login";
+            return;
+        }
+        if (!response.ok) throw new Error("Request failed: " + response.status);
+        const contacts = await response.json();
+        if (contacts.length === 0) {
+            message.textContent = "No contacts have been submitted yet.";
+            return;
+        }
+        message.textContent = contacts.length + " contact(s) found.";
+        contacts.forEach(contact => {
+            const row = document.createElement("tr");
+            [contact.id, contact.name, contact.email, contact.message].forEach(value => {
+                const cell = document.createElement("td");
+                cell.textContent = value ?? "";
+                row.appendChild(cell);
+            });
+            contactsBody.appendChild(row);
+        });
+    } catch (error) {
+        message.textContent = "Unable to load contacts. Please log in again and retry.";
+        console.error(error);
+    }
+}
+document.getElementById("refreshButton").addEventListener("click", loadContacts);
+loadContacts();
+</script>
+</body>
+</html>

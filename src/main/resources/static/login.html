@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login</title>
+    <link rel="stylesheet" href="/login.css">
+</head>
+<body>
+<main class="login-card">
+    <h1>Admin Login</h1>
+    <p>Sign in to view submitted contacts.</p>
+
+    <div class="notice error" id="errorMessage" hidden>Invalid username or password.</div>
+    <div class="notice success" id="logoutMessage" hidden>You have been logged out.</div>
+
+    <form method="post" action="/login">
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text" autocomplete="username" required>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <button type="submit">Login</button>
+    </form>
+    <a class="back-link" href="/">Back to Contact Form</a>
+</main>
+<script>
+const params = new URLSearchParams(window.location.search);
+if (params.has("error")) document.getElementById("errorMessage").hidden = false;
+if (params.has("logout")) document.getElementById("logoutMessage").hidden = false;
+</script>
+</body>
+</html>
